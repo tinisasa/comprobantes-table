@@ -25,6 +25,29 @@ This directory contains documented snapshots of stable component states. Use the
 2. If borders/selection breaks → check `ComprobantesTable.tsx.stable`
 3. Refer to `SNAPSHOT.md` for architecture and sticky offset details
 
+### v2 (2026-03-12) — Column Resize via Draggable Separators
+**Location**: `.stable-versions/v2-2026-03-12/`
+
+**Key Changes**:
+- ✅ Resize handles on all column headers (frozen + draggable), positioned at right edge of `th`
+- ✅ `frozenWidths` state drives frozen column widths dynamically
+- ✅ `stickyOffsets` useMemo recalculates `left` positions when frozen widths change
+- ✅ `columnWidths` state drives draggable column widths
+- ✅ Global `mousemove`/`mouseup` listeners for drag — branching on frozen vs. regular columns
+- ✅ Minimum width enforced at 40px
+- ✅ Overflow fix: `overflow-hidden` + `maxWidth` on Info and Nº Comprobante Fiscal cells
+- ✅ `truncate` on content inside resizable frozen cells
+
+**Files**:
+- `SNAPSHOT.md` — Architecture, state shape, restore instructions
+- `ComprobantesTable.tsx.stable` — Main table with resize logic
+- `ColumnHeader.tsx.stable` — Header component (handle removed; lives at th level)
+
+**How to Use**:
+1. If resize breaks → check `SNAPSHOT.md` for handle placement and state shape
+2. If frozen column positions drift → verify `stickyOffsets` useMemo dependencies
+3. If content overflows after shrink → verify `overflow-hidden` + `maxWidth` on td
+
 ---
 
 ## Quick Reference: Critical Code Locations
@@ -74,4 +97,4 @@ Nº Fiscal: left-[128px]
 
 ---
 
-**Last Updated**: 2026-03-12
+**Last Updated**: 2026-03-12 (v2)
