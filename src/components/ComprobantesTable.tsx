@@ -52,6 +52,7 @@ import { Input } from './ui/input'
 import { cn } from '@/lib/utils'
 import { formatCurrency, tipoComprobanteLabel, tipoEnergiaLabel, tipoSuministroLabel, estadoLabel, modalidadLabel } from '@/lib/format'
 import { Badge } from './ui/badge'
+import { Tabs, TabsList, TabsTrigger } from './ui/tabs'
 
 // ─── Column definitions ────────────────────────────────────────────────────────
 
@@ -449,6 +450,7 @@ export function ComprobantesTable() {
   const [filters, setFilters] = useState<FilterState>({})
   const [filterPanelCol, setFilterPanelCol] = useState<string | null>(null)
   const [globalSearch, setGlobalSearch] = useState('')
+  const [currency, setCurrency] = useState<'USD' | 'ARS'>('USD')
   const [comprobanteFilters, setComprobanteFilters] = useState<ComprobanteFilters>({ cliente: [], tipo: [], modalidad: [] })
   const [comprobanteFilterOpen, setComprobanteFilterOpen] = useState(false)
 
@@ -844,9 +846,17 @@ export function ComprobantesTable() {
   )
 
   return (
-    <div className="flex flex-col h-screen bg-gray-50 font-sans">
+    <div className="flex flex-col h-full bg-gray-50">
       {/* ── Toolbar ──────────────────────────────────────────────────────────── */}
       <div className="flex items-center gap-2 px-4 py-2.5 bg-white border-b border-gray-200 flex-wrap">
+        {/* Currency tabs */}
+        <Tabs value={currency} onValueChange={(v) => setCurrency(v as 'USD' | 'ARS')}>
+          <TabsList>
+            <TabsTrigger value="USD">USD</TabsTrigger>
+            <TabsTrigger value="ARS">ARS</TabsTrigger>
+          </TabsList>
+        </Tabs>
+
         {/* Search */}
         <div className="relative flex-1 min-w-48 max-w-72">
           <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-gray-400" />

@@ -1,5 +1,44 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: 'DINNextLTPro', ui-sans-serif, system-ui, sans-serif;
+}
+
+@font-face {
+  font-family: 'DINNextLTPro';
+  src: url('./assets/fonts/DINNextLTPro-UltraLight.otf') format('opentype');
+  font-weight: 200;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'DINNextLTPro';
+  src: url('./assets/fonts/DINNextLTPro-Light.otf') format('opentype');
+  font-weight: 300;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'DINNextLTPro';
+  src: url('./assets/fonts/DINNextLTPro-Regular.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'DINNextLTPro';
+  src: url('./assets/fonts/DINNextLTPro-Medium.otf') format('opentype');
+  font-weight: 500;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'DINNextLTPro';
+  src: url('./assets/fonts/DINNextLTPro-Bold.otf') format('opentype');
+  font-weight: 700;
+  font-style: normal;
+}
+
 @layer base {
   :root {
     --background: 0 0% 100%;
@@ -32,6 +71,7 @@
   body {
     background-color: hsl(var(--background));
     color: hsl(var(--foreground));
+    font-family: 'DINNextLTPro', ui-sans-serif, system-ui, sans-serif;
     margin: 0;
   }
 }
