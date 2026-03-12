@@ -162,7 +162,7 @@ function SortableColHeader({
           'hover:bg-blue-400 hover:w-1.5 transition-all',
           isResizing && 'bg-blue-500 w-1.5'
         )}
-        onMouseDown={(e) => onStartResize(e, col.id, false)}
+        onMouseDown={(e) => onStartResize(e, col.id)}
       />
     </th>
   )
