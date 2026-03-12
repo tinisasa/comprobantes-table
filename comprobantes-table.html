@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Comprobantes Table</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 12px;
+    background: #f9fafb;
+    color: #111827;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* ── Toolbar ── */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    background: #fff;
+    border-bottom: 1px solid #e5e7eb;
+    flex-wrap: wrap;
+  }
+  .search-wrap {
+    position: relative;
+    min-width: 192px;
+    max-width: 288px;
+    flex: 1;
+  }
+  .search-icon {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #9ca3af;
+    width: 14px;
+    height: 14px;
+  }
+  .search-input {
+    width: 100%;
+    height: 32px;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    padding: 0 32px 0 32px;
+    font-size: 12px;
+    color: #374151;
+    background: #fff;
+    outline: none;
+  }
+  .search-input::placeholder { color: #9ca3af; }
+  .spacer { flex: 1; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    background: #fff;
+    font-size: 12px;
+    color: #374151;
+    cursor: pointer;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+  .btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+  .btn:hover { background: #f9fafb; }
+
+  /* ── Table container ── */
+  .table-wrap {
+    flex: 1;
+    overflow: auto;
+    position: relative;
+  }
+
+  table {
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 12px;
+    min-width: 1400px;
+    width: 100%;
+  }
+
+  /* ── Sticky header ── */
+  thead {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  thead th {
+    background: #f9fafb;
+    border-bottom: 1px solid #e5e7eb;
+    padding: 8px 12px;
+    font-weight: 500;
+    color: #374151;
+    white-space: nowrap;
+    text-align: left;
+    user-select: none;
+  }
+  thead th.right { text-align: right; }
+  thead th.sticky-0  { position: sticky; left: 0;    z-index: 30; }
+  thead th.sticky-1  { position: sticky; left: 40px; z-index: 30; border-left: 1px solid #e5e7eb; }
+  thead th.sticky-2  { position: sticky; left: 72px; z-index: 30; border-left: 1px solid #e5e7eb; }
+  thead th.sticky-3  { position: sticky; left: 184px; z-index: 30; border-left: 1px solid #e5e7eb; }
+  thead th.sticky-4  { position: sticky; left: 344px; z-index: 30; border-left: 1px solid #e5e7eb; border-right: 1px solid #e5e7eb; text-align: right; }
+  thead th.col-std   { border-right: 1px solid #e5e7eb; }
+
+  /* ── Body cells ── */
+  tbody td {
+    border-bottom: 1px solid #f3f4f6;
+  }
+
+  /* Comprobante header rows */
+  tr.comp-row td {
+    background: #f3f4f6;
+    border-bottom: 1px solid #e5e7eb;
+    padding: 7px 12px;
+  }
+  tr.comp-row td.sticky-0  { position: sticky; left: 0;    z-index: 10; background: #f3f4f6; }
+  tr.comp-row td.sticky-1  { position: sticky; left: 40px; z-index: 10; background: #f3f4f6; border-left: 1px solid #e5e7eb; }
+  tr.comp-row td.sticky-2  { position: sticky; left: 72px; z-index: 10; background: #f3f4f6; border-left: 1px solid #e5e7eb; }
+  tr.comp-row td.sticky-3  { position: sticky; left: 184px; z-index: 10; background: #f3f4f6; border-left: 1px solid #e5e7eb; }
+  tr.comp-row td.sticky-4  { position: sticky; left: 344px; z-index: 10; background: #f3f4f6; border-left: 1px solid #e5e7eb; border-right: 1px solid #e5e7eb; }
+  tr.comp-row td.col-std   { border-right: 1px solid #e5e7eb; }
+
+  /* Info sub-row */
+  tr.info-row td {
+    background: #f3f4f6;
+    border-bottom: 1px solid #e5e7eb;
+    padding: 4px 12px;
+  }
+  tr.info-row td.sticky-2  { position: sticky; left: 72px; z-index: 10; background: #f3f4f6; border-left: 1px solid #e5e7eb; }
+  tr.info-row td.sticky-4  { position: sticky; left: 344px; z-index: 10; background: #f3f4f6; border-left: 1px solid #e5e7eb; border-right: 1px solid #e5e7eb; }
+  tr.info-row td.col-std   { border-right: 1px solid #e5e7eb; }
+
+  /* Linea rows */
+  tr.linea-row td {
+    background: #fff;
+    padding: 6px 12px;
+  }
+  tr.linea-row td.sticky-0 { position: sticky; left: 0;    z-index: 10; background: #fff; }
+  tr.linea-row td.sticky-1 { position: sticky; left: 40px; z-index: 10; background: #fff; border-left: 1px solid #e5e7eb; }
+  tr.linea-row td.sticky-2 { position: sticky; left: 72px; z-index: 10; background: #fff; border-left: 1px solid #e5e7eb; }
+  tr.linea-row td.sticky-3 { position: sticky; left: 184px; z-index: 10; background: #fff; border-left: 1px solid #e5e7eb; }
+  tr.linea-row td.sticky-4 { position: sticky; left: 344px; z-index: 10; background: #fff; border-left: 1px solid #e5e7eb; border-right: 1px solid #e5e7eb; text-align: right; font-family: monospace; color: #6b7280; }
+  tr.linea-row td.col-std  { border-right: 1px solid #e5e7eb; }
+  tr.linea-row.selected td { background: #eff6ff; }
+  tr.linea-row.selected td.sticky-0,
+  tr.linea-row.selected td.sticky-1,
+  tr.linea-row.selected td.sticky-2,
+  tr.linea-row.selected td.sticky-3,
+  tr.linea-row.selected td.sticky-4 { background: #eff6ff; }
+
+  /* ── Footer ── */
+  tfoot {
+    position: sticky;
+    bottom: 0;
+    z-index: 20;
+  }
+  tfoot td {
+    background: #f3f4f6;
+    border-top: 2px solid #d1d5db;
+    padding: 7px 12px;
+    font-weight: 600;
+  }
+  tfoot td.sticky-0 { position: sticky; left: 0;    z-index: 10; background: #f3f4f6; }
+  tfoot td.sticky-1 { position: sticky; left: 40px; z-index: 10; background: #f3f4f6; border-left: 1px solid #d1d5db; }
+  tfoot td.sticky-2 { position: sticky; left: 72px; z-index: 10; background: #f3f4f6; border-left: 1px solid #d1d5db; color: #6b7280; font-weight: 400; }
+  tfoot td.sticky-3 { position: sticky; left: 184px; z-index: 10; background: #f3f4f6; border-left: 1px solid #d1d5db; }
+  tfoot td.sticky-4 { position: sticky; left: 344px; z-index: 10; background: #f3f4f6; border-left: 1px solid #d1d5db; border-right: 1px solid #d1d5db; }
+  tfoot td.col-std  { border-right: 1px solid #d1d5db; }
+  tfoot td.importe-total { text-align: right; font-family: monospace; color: #111827; }
+
+  /* ── Status bar ── */
+  .statusbar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 6px 16px;
+    background: #fff;
+    border-top: 1px solid #e5e7eb;
+    font-size: 12px;
+    color: #6b7280;
+  }
+  .statusbar strong { color: #111827; font-weight: 600; }
+  .statusbar .total { margin-left: auto; font-family: monospace; }
+
+  /* ── Checkbox ── */
+  .chk {
+    width: 14px;
+    height: 14px;
+    border: 1.5px solid #d1d5db;
+    border-radius: 3px;
+    background: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .chk.checked {
+    background: #2563eb;
+    border-color: #2563eb;
+  }
+  .chk.checked::after {
+    content: '';
+    width: 8px;
+    height: 8px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpolyline points='2,6 5,9 10,3' stroke='white' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-size: contain;
+    background-repeat: no-repeat;
+  }
+  .chk.indeterminate {
+    border-color: #2563eb;
+  }
+  .chk.indeterminate::after {
+    content: '';
+    width: 8px;
+    height: 2px;
+    background: #2563eb;
+    border-radius: 1px;
+  }
+
+  /* ── Badges ── */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 7px;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .badge-secondary  { background: #f3f4f6; color: #374151; }
+  .badge-info       { background: #dbeafe; color: #1d4ed8; }
+  .badge-success    { background: #dcfce7; color: #15803d; }
+  .badge-outline    { background: transparent; color: #6b7280; border: 1px solid #d1d5db; }
+  .badge-warning    { background: #fef9c3; color: #a16207; }
+  .badge-destructive{ background: #fee2e2; color: #b91c1c; }
+  .badge-renovable  { background: #dcfce7; color: #15803d; font-size: 10px; padding: 1px 6px; }
+  .badge-termica    { background: #fef9c3; color: #a16207; font-size: 10px; padding: 1px 6px; }
+  .badge-suministro { background: #f3f4f6; color: #374151; font-size: 10px; padding: 1px 6px; }
+
+  /* ── Icons (inline SVG helpers) ── */
+  svg.icon { display: inline-block; vertical-align: middle; }
+
+  /* ── Typography helpers ── */
+  .mono  { font-family: ui-monospace, 'SF Mono', monospace; }
+  .right { text-align: right; }
+  .muted { color: #9ca3af; }
+  .link  { color: #4b5563; text-decoration: none; }
+  .link:hover { color: #2563eb; text-decoration: underline; }
+  .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; max-width: 200px; }
+
+  /* col widths */
+  .w-chk  { width: 40px;  min-width: 40px; }
+  .w-exp  { width: 32px;  min-width: 32px; }
+  .w-id   { width: 112px; min-width: 112px; }
+  .w-nro  { width: 160px; min-width: 160px; }
+  .w-lin  { width: 56px;  min-width: 56px;  text-align: right; }
+  .w-estado     { width: 130px; min-width: 130px; }
+  .w-concepto   { width: 130px; min-width: 130px; }
+  .w-desc       { width: 220px; min-width: 220px; }
+  .w-cant       { width: 100px; min-width: 100px; }
+  .w-um         { width: 60px;  min-width: 60px; }
+  .w-precio     { width: 100px; min-width: 100px; }
+  .w-iva        { width: 70px;  min-width: 70px; }
+  .w-importe    { width: 130px; min-width: 130px; }
+  .w-tener      { width: 110px; min-width: 110px; }
+  .w-tsum       { width: 130px; min-width: 130px; }
+  .w-contrato   { width: 130px; min-width: 130px; }
+  .w-activo     { width: 120px; min-width: 120px; }
+  .w-pts        { width: 160px; min-width: 160px; }
+</style>
+</head>
+<body>
+
+<!-- ── Toolbar ─────────────────────────────────────────────── -->
+<div class="toolbar">
+  <!-- Search -->
+  <div class="search-wrap">
+    <svg class="search-icon icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+    </svg>
+    <input class="search-input" type="text" placeholder="Buscar comprobantes o clientes..." value="" />
+  </div>
+  <div class="spacer"></div>
+
+  <!-- Filtros -->
+  <button class="btn">
+    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+    Filtros
+  </button>
+
+  <!-- Columnas -->
+  <button class="btn">
+    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+    Columnas
+  </button>
+
+  <!-- Vistas -->
+  <button class="btn">
+    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+    Vistas
+  </button>
+
+  <!-- Exportar -->
+  <button class="btn">
+    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+    Exportar
+  </button>
+</div>
+
+<!-- ── Table ───────────────────────────────────────────────── -->
+<div class="table-wrap">
+<table>
+
+<!-- HEADER -->
+<thead>
+  <tr>
+    <th class="sticky-0 w-chk"><div class="chk"></div></th>
+    <th class="sticky-1 w-exp"></th>
+    <th class="sticky-2 w-id">ID</th>
+    <th class="sticky-3 w-nro">Nº Comprobante Fiscal</th>
+    <th class="sticky-4 w-lin right">Línea</th>
+    <th class="col-std w-estado">Estado</th>
+    <th class="col-std w-concepto">Concepto</th>
+    <th class="col-std w-desc">Descripción</th>
+    <th class="col-std w-cant right">Cantidad</th>
+    <th class="col-std w-um">UM</th>
+    <th class="col-std w-precio right">Precio</th>
+    <th class="col-std w-iva right">IVA %</th>
+    <th class="col-std w-importe right">Importe</th>
+    <th class="col-std w-tener">Tipo Energía</th>
+    <th class="col-std w-tsum">Tipo Suministro</th>
+    <th class="col-std w-contrato">Contrato</th>
+    <th class="col-std w-activo">Activo</th>
+    <th class="col-std w-pts">Punto(s) de Suministro</th>
+  </tr>
+</thead>
+
+<tbody>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- COMP-001 · BANCO SANTANDER · Emitido · EXPANDED        -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+
+  <!-- Header row 1 -->
+  <tr class="comp-row">
+    <td class="sticky-0 w-chk" rowspan="2"><div class="chk"></div></td>
+    <td class="sticky-1 w-exp" rowspan="2">
+      <!-- chevron-down -->
+      <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+    </td>
+    <td class="sticky-2 w-id">
+      <span class="mono link" style="color:#4b5563;font-size:11px;display:inline-flex;align-items:center;gap:4px;">
+        COMP-001
+        <svg class="icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+      </span>
+    </td>
+    <td class="sticky-3 w-nro">
+      <span class="mono link" style="font-weight:500;font-size:11px;">01000-00006063</span>
+    </td>
+    <td class="sticky-4 w-lin"></td>
+    <td class="col-std w-estado"></td>
+    <td class="col-std w-concepto"></td>
+    <td class="col-std w-desc"></td>
+    <td class="col-std w-cant"></td>
+    <td class="col-std w-um"></td>
+    <td class="col-std w-precio"></td>
+    <td class="col-std w-iva"></td>
+    <td class="col-std w-importe"></td>
+    <td class="col-std w-tener"></td>
+    <td class="col-std w-tsum"></td>
+    <td class="col-std w-contrato"></td>
+    <td class="col-std w-activo"></td>
+    <td class="col-std w-pts"></td>
+  </tr>
+
+  <!-- Header row 2 (info) -->
+  <tr class="info-row">
+    <!-- checkbox + toggle covered by rowspan -->
+    <td class="sticky-2 w-id" colspan="2">
+      <div style="font-size:12px;font-weight:500;color:#1f2937;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">BANCO SANTANDER RIO SA</div>
+      <div style="font-size:10px;color:#6b7280;">Factura · Puntos de Suministro</div>
+    </td>
+    <td class="sticky-4 w-lin"></td>
+    <td class="col-std w-estado"></td>
+    <td class="col-std w-concepto"></td>
+    <td class="col-std w-desc"></td>
+    <td class="col-std w-cant"></td>
+    <td class="col-std w-um"></td>
+    <td class="col-std w-precio"></td>
+    <td class="col-std w-iva"></td>
+    <td class="col-std w-importe"></td>
+    <td class="col-std w-tener"></td>
+    <td class="col-std w-tsum"></td>
+    <td class="col-std w-contrato"></td>
+    <td class="col-std w-activo"></td>
+    <td class="col-std w-pts"></td>
+  </tr>
+
+  <!-- Línea 010 -->
+  <tr class="linea-row">
+    <td class="sticky-0 w-chk"><div class="chk"></div></td>
+    <td class="sticky-1 w-exp"></td>
+    <td class="sticky-2 w-id"></td>
+    <td class="sticky-3 w-nro"></td>
+    <td class="sticky-4 w-lin mono" style="color:#6b7280;">000010</td>
+    <td class="col-std w-estado"><span class="badge badge-success">Emitido</span></td>
+    <td class="col-std w-concepto" style="font-weight:500;">Sum Ener Ren</td>
+    <td class="col-std w-desc"><span class="truncate" style="color:#4b5563;" title="Suministro Energía Renovable - Varios Puntos">Suministro Energía Renovable - Varios Puntos</span></td>
+    <td class="col-std w-cant right mono">1.015,160</td>
+    <td class="col-std w-um" style="color:#4b5563;">MWH</td>
+    <td class="col-std w-precio right mono"><span class="muted" style="font-size:10px;">USD </span>59,50</td>
+    <td class="col-std w-iva right">27%</td>
+    <td class="col-std w-importe right mono" style="font-weight:600;"><span class="muted" style="font-size:10px;">USD </span>60.402,02</td>
+    <td class="col-std w-tener"><span class="badge badge-renovable">Renovable</span></td>
+    <td class="col-std w-tsum"><span class="badge badge-suministro">Energía</span></td>
+    <td class="col-std w-contrato"><span class="muted">—</span></td>
+    <td class="col-std w-activo"><span class="muted">—</span></td>
+    <td class="col-std w-pts mono" style="font-size:11px;color:#4b5563;">Varios Pts</td>
+  </tr>
+
+  <!-- Línea 020 -->
+  <tr class="linea-row">
+    <td class="sticky-0 w-chk"><div class="chk"></div></td>
+    <td class="sticky-1 w-exp"></td>
+    <td class="sticky-2 w-id"></td>
+    <td class="sticky-3 w-nro"></td>
+    <td class="sticky-4 w-lin mono" style="color:#6b7280;">000020</td>
+    <td class="col-std w-estado"><span class="badge badge-success">Emitido</span></td>
+    <td class="col-std w-concepto" style="font-weight:500;">Sum Ener Ren</td>
+    <td class="col-std w-desc"><span class="truncate" style="color:#4b5563;" title="Suministro Energía Renovable - Varios Puntos">Suministro Energía Renovable - Varios Puntos</span></td>
+    <td class="col-std w-cant right mono">917,870</td>
+    <td class="col-std w-um" style="color:#4b5563;">MWH</td>
+    <td class="col-std w-precio right mono"><span class="muted" style="font-size:10px;">USD </span>62,00</td>
+    <td class="col-std w-iva right">27%</td>
+    <td class="col-std w-importe right mono" style="font-weight:600;"><span class="muted" style="font-size:10px;">USD </span>56.907,94</td>
+    <td class="col-std w-tener"><span class="badge badge-renovable">Renovable</span></td>
+    <td class="col-std w-tsum"><span class="badge badge-suministro">Energía</span></td>
+    <td class="col-std w-contrato"><span class="muted">—</span></td>
+    <td class="col-std w-activo"><span class="muted">—</span></td>
+    <td class="col-std w-pts mono" style="font-size:11px;color:#4b5563;">Varios Pts</td>
+  </tr>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- COMP-002 · TOYOTA · Emitido · EXPANDED                 -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+
+  <tr class="comp-row">
+    <td class="sticky-0 w-chk" rowspan="2"><div class="chk"></div></td>
+    <td class="sticky-1 w-exp" rowspan="2">
+      <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+    </td>
+    <td class="sticky-2 w-id">
+      <span class="mono link" style="color:#4b5563;font-size:11px;display:inline-flex;align-items:center;gap:4px;">
+        COMP-002
+        <svg class="icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+      </span>
+    </td>
+    <td class="sticky-3 w-nro">
+      <span class="mono link" style="font-weight:500;font-size:11px;">01000-00006280</span>
+    </td>
+    <td class="sticky-4 w-lin"></td>
+    <td class="col-std w-estado"></td><td class="col-std w-concepto"></td><td class="col-std w-desc"></td>
+    <td class="col-std w-cant"></td><td class="col-std w-um"></td><td class="col-std w-precio"></td>
+    <td class="col-std w-iva"></td><td class="col-std w-importe"></td><td class="col-std w-tener"></td>
+    <td class="col-std w-tsum"></td><td class="col-std w-contrato"></td><td class="col-std w-activo"></td><td class="col-std w-pts"></td>
+  </tr>
+  <tr class="info-row">
+    <td class="sticky-2 w-id" colspan="2">
+      <div style="font-size:12px;font-weight:500;color:#1f2937;">TOYOTA ARGENTINA S.A.</div>
+      <div style="font-size:10px;color:#6b7280;">Factura · Puntos de Suministro</div>
+    </td>
+    <td class="sticky-4 w-lin"></td>
+    <td class="col-std w-estado"></td><td class="col-std w-concepto"></td><td class="col-std w-desc"></td>
+    <td class="col-std w-cant"></td><td class="col-std w-um"></td><td class="col-std w-precio"></td>
+    <td class="col-std w-iva"></td><td class="col-std w-importe"></td><td class="col-std w-tener"></td>
+    <td class="col-std w-tsum"></td><td class="col-std w-contrato"></td><td class="col-std w-activo"></td><td class="col-std w-pts"></td>
+  </tr>
+
+  <!-- Línea 010 -->
+  <tr class="linea-row">
+    <td class="sticky-0 w-chk"><div class="chk"></div></td>
+    <td class="sticky-1 w-exp"></td>
+    <td class="sticky-2 w-id"></td>
+    <td class="sticky-3 w-nro"></td>
+    <td class="sticky-4 w-lin mono" style="color:#6b7280;">000010</td>
+    <td class="col-std w-estado"><span class="badge badge-success">Emitido</span></td>
+    <td class="col-std w-concepto" style="font-weight:500;">Sum Ener Ren</td>
+    <td class="col-std w-desc"><span class="truncate" style="color:#4b5563;">Suministro Energía Renovable - Planta Zárate</span></td>
+    <td class="col-std w-cant right mono">853,940</td>
+    <td class="col-std w-um" style="color:#4b5563;">MWH</td>
+    <td class="col-std w-precio right mono"><span class="muted" style="font-size:10px;">USD </span>60,00</td>
+    <td class="col-std w-iva right">27%</td>
+    <td class="col-std w-importe right mono" style="font-weight:600;"><span class="muted" style="font-size:10px;">USD </span>51.236,40</td>
+    <td class="col-std w-tener"><span class="badge badge-renovable">Renovable</span></td>
+    <td class="col-std w-tsum"><span class="badge badge-suministro">Energía</span></td>
+    <td class="col-std w-contrato"><span class="muted">—</span></td>
+    <td class="col-std w-activo"><span class="muted">—</span></td>
+    <td class="col-std w-pts mono" style="font-size:11px;color:#4b5563;">TOYOZA1Z</td>
+  </tr>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- COMP-003 · ARCOR · Pendiente · COLLAPSED               -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+
+  <tr class="comp-row">
+    <td class="sticky-0 w-chk" rowspan="2"><div class="chk"></div></td>
+    <td class="sticky-1 w-exp" rowspan="2">
+      <!-- chevron-right -->
+      <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+    </td>
+    <td class="sticky-2 w-id">
+      <span class="mono link" style="color:#4b5563;font-size:11px;display:inline-flex;align-items:center;gap:4px;">
+        COMP-003
+        <svg class="icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+      </span>
+    </td>
+    <td class="sticky-3 w-nro"><span style="color:#9ca3af;font-style:italic;">—</span></td>
+    <td class="sticky-4 w-lin"></td>
+    <td class="col-std w-estado"></td><td class="col-std w-concepto"></td><td class="col-std w-desc"></td>
+    <td class="col-std w-cant"></td><td class="col-std w-um"></td><td class="col-std w-precio"></td>
+    <td class="col-std w-iva"></td><td class="col-std w-importe"></td><td class="col-std w-tener"></td>
+    <td class="col-std w-tsum"></td><td class="col-std w-contrato"></td><td class="col-std w-activo"></td><td class="col-std w-pts"></td>
+  </tr>
+  <tr class="info-row">
+    <td class="sticky-2 w-id" colspan="2">
+      <div style="font-size:12px;font-weight:500;color:#1f2937;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">ARCOR S.A.I.C.</div>
+      <div style="font-size:10px;color:#6b7280;">Factura · Puntos de Suministro</div>
+    </td>
+    <td class="sticky-4 w-lin"></td>
+    <td class="col-std w-estado"></td><td class="col-std w-concepto"></td><td class="col-std w-desc"></td>
+    <td class="col-std w-cant"></td><td class="col-std w-um"></td><td class="col-std w-precio"></td>
+    <td class="col-std w-iva"></td><td class="col-std w-importe"></td><td class="col-std w-tener"></td>
+    <td class="col-std w-tsum"></td><td class="col-std w-contrato"></td><td class="col-std w-activo"></td><td class="col-std w-pts"></td>
+  </tr>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- COMP-004 · LOMA NEGRA · Listo para SAP · EXPANDED      -->
+  <!-- with one selected row                                   -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+
+  <tr class="comp-row">
+    <td class="sticky-0 w-chk" rowspan="2" style="background:#eff6ff;"><div class="chk indeterminate"></div></td>
+    <td class="sticky-1 w-exp" rowspan="2" style="background:#eff6ff;">
+      <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+    </td>
+    <td class="sticky-2 w-id">
+      <span class="mono link" style="color:#4b5563;font-size:11px;display:inline-flex;align-items:center;gap:4px;">
+        COMP-004
+        <svg class="icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+      </span>
+    </td>
+    <td class="sticky-3 w-nro"><span style="color:#9ca3af;font-style:italic;">—</span></td>
+    <td class="sticky-4 w-lin"></td>
+    <td class="col-std w-estado"></td><td class="col-std w-concepto"></td><td class="col-std w-desc"></td>
+    <td class="col-std w-cant"></td><td class="col-std w-um"></td><td class="col-std w-precio"></td>
+    <td class="col-std w-iva"></td><td class="col-std w-importe"></td><td class="col-std w-tener"></td>
+    <td class="col-std w-tsum"></td><td class="col-std w-contrato"></td><td class="col-std w-activo"></td><td class="col-std w-pts"></td>
+  </tr>
+  <tr class="info-row" style="background:#eff6ff;">
+    <td class="sticky-2" colspan="2" style="background:#eff6ff;">
+      <div style="font-size:12px;font-weight:500;color:#1f2937;">LOMA NEGRA C.I.A.S.A.</div>
+      <div style="font-size:10px;color:#6b7280;">Nota de Débito · Activo</div>
+    </td>
+    <td class="sticky-4" style="background:#eff6ff;border-left:1px solid #e5e7eb;border-right:1px solid #e5e7eb;"></td>
+    <td class="col-std w-estado"></td><td class="col-std w-concepto"></td><td class="col-std w-desc"></td>
+    <td class="col-std w-cant"></td><td class="col-std w-um"></td><td class="col-std w-precio"></td>
+    <td class="col-std w-iva"></td><td class="col-std w-importe"></td><td class="col-std w-tener"></td>
+    <td class="col-std w-tsum"></td><td class="col-std w-contrato"></td><td class="col-std w-activo"></td><td class="col-std w-pts"></td>
+  </tr>
+
+  <!-- Línea 010 — SELECTED -->
+  <tr class="linea-row selected">
+    <td class="sticky-0 w-chk"><div class="chk checked"></div></td>
+    <td class="sticky-1 w-exp"></td>
+    <td class="sticky-2 w-id"></td>
+    <td class="sticky-3 w-nro"></td>
+    <td class="sticky-4 w-lin mono" style="color:#6b7280;">000010</td>
+    <td class="col-std w-estado"><span class="badge badge-info">Listo para SAP</span></td>
+    <td class="col-std w-concepto" style="font-weight:500;">Ajuste Ener</td>
+    <td class="col-std w-desc"><span class="truncate" style="color:#4b5563;">Ajuste Energía Agosto 2025</span></td>
+    <td class="col-std w-cant right mono">200,000</td>
+    <td class="col-std w-um" style="color:#4b5563;">MWH</td>
+    <td class="col-std w-precio right mono"><span class="muted" style="font-size:10px;">USD </span>62,50</td>
+    <td class="col-std w-iva right">27%</td>
+    <td class="col-std w-importe right mono" style="font-weight:600;"><span class="muted" style="font-size:10px;">USD </span>12.500,00</td>
+    <td class="col-std w-tener"><span class="badge badge-termica">Térmica</span></td>
+    <td class="col-std w-tsum"><span class="badge badge-suministro">Energía</span></td>
+    <td class="col-std w-contrato"><span class="muted">—</span></td>
+    <td class="col-std w-activo mono" style="font-size:11px;color:#4b5563;">CT Manantiales Behr</td>
+    <td class="col-std w-pts"><span class="muted">—</span></td>
+  </tr>
+
+  <!-- Línea 020 -->
+  <tr class="linea-row">
+    <td class="sticky-0 w-chk"><div class="chk"></div></td>
+    <td class="sticky-1 w-exp"></td>
+    <td class="sticky-2 w-id"></td>
+    <td class="sticky-3 w-nro"></td>
+    <td class="sticky-4 w-lin mono" style="color:#6b7280;">000020</td>
+    <td class="col-std w-estado"><span class="badge badge-info">Listo para SAP</span></td>
+    <td class="col-std w-concepto" style="font-weight:500;">Ajuste Pot</td>
+    <td class="col-std w-desc"><span class="truncate" style="color:#4b5563;">Ajuste Potencia Agosto 2025</span></td>
+    <td class="col-std w-cant right mono">3,500</td>
+    <td class="col-std w-um" style="color:#4b5563;">MW</td>
+    <td class="col-std w-precio right mono"><span class="muted" style="font-size:10px;">USD </span>890,00</td>
+    <td class="col-std w-iva right">27%</td>
+    <td class="col-std w-importe right mono" style="font-weight:600;"><span class="muted" style="font-size:10px;">USD </span>3.115,00</td>
+    <td class="col-std w-tener"><span class="badge badge-termica">Térmica</span></td>
+    <td class="col-std w-tsum"><span class="badge badge-suministro">Potencia</span></td>
+    <td class="col-std w-contrato"><span class="muted">—</span></td>
+    <td class="col-std w-activo mono" style="font-size:11px;color:#4b5563;">C La Plata</td>
+    <td class="col-std w-pts"><span class="muted">—</span></td>
+  </tr>
+
+  <!-- Línea 030 -->
+  <tr class="linea-row">
+    <td class="sticky-0 w-chk"><div class="chk"></div></td>
+    <td class="sticky-1 w-exp"></td>
+    <td class="sticky-2 w-id"></td>
+    <td class="sticky-3 w-nro"></td>
+    <td class="sticky-4 w-lin mono" style="color:#6b7280;">000030</td>
+    <td class="col-std w-estado"><span class="badge badge-info">Listo para SAP</span></td>
+    <td class="col-std w-concepto" style="font-weight:500;">Ajuste Ener</td>
+    <td class="col-std w-desc"><span class="truncate" style="color:#4b5563;">Ajuste Energía Agosto 2025</span></td>
+    <td class="col-std w-cant right mono">150,000</td>
+    <td class="col-std w-um" style="color:#4b5563;">MWH</td>
+    <td class="col-std w-precio right mono"><span class="muted" style="font-size:10px;">USD </span>58,00</td>
+    <td class="col-std w-iva right">27%</td>
+    <td class="col-std w-importe right mono" style="font-weight:600;"><span class="muted" style="font-size:10px;">USD </span>8.700,00</td>
+    <td class="col-std w-tener"><span class="badge badge-termica">Térmica</span></td>
+    <td class="col-std w-tsum"><span class="badge badge-suministro">Energía</span></td>
+    <td class="col-std w-contrato"><span class="muted">—</span></td>
+    <td class="col-std w-activo mono" style="font-size:11px;color:#4b5563;">CG Tucumán</td>
+    <td class="col-std w-pts"><span class="muted">—</span></td>
+  </tr>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- COMP-005 · ALUAR · No emitido · COLLAPSED              -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+
+  <tr class="comp-row">
+    <td class="sticky-0 w-chk" rowspan="2"><div class="chk"></div></td>
+    <td class="sticky-1 w-exp" rowspan="2">
+      <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+    </td>
+    <td class="sticky-2 w-id">
+      <span class="mono link" style="color:#4b5563;font-size:11px;display:inline-flex;align-items:center;gap:4px;">
+        COMP-005
+        <svg class="icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+      </span>
+    </td>
+    <td class="sticky-3 w-nro"><span style="color:#9ca3af;font-style:italic;">—</span></td>
+    <td class="sticky-4 w-lin"></td>
+    <td class="col-std w-estado"></td><td class="col-std w-concepto"></td><td class="col-std w-desc"></td>
+    <td class="col-std w-cant"></td><td class="col-std w-um"></td><td class="col-std w-precio"></td>
+    <td class="col-std w-iva"></td><td class="col-std w-importe"></td><td class="col-std w-tener"></td>
+    <td class="col-std w-tsum"></td><td class="col-std w-contrato"></td><td class="col-std w-activo"></td><td class="col-std w-pts"></td>
+  </tr>
+  <tr class="info-row">
+    <td class="sticky-2 w-id" colspan="2">
+      <div style="font-size:12px;font-weight:500;color:#1f2937;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">ALUAR ALUMINIO ARGENTINO S.A.I.C.</div>
+      <div style="font-size:10px;color:#6b7280;">Factura · Puntos de Suministro</div>
+    </td>
+    <td class="sticky-4 w-lin"></td>
+    <td class="col-std w-estado"></td><td class="col-std w-concepto"></td><td class="col-std w-desc"></td>
+    <td class="col-std w-cant"></td><td class="col-std w-um"></td><td class="col-std w-precio"></td>
+    <td class="col-std w-iva"></td><td class="col-std w-importe"></td><td class="col-std w-tener"></td>
+    <td class="col-std w-tsum"></td><td class="col-std w-contrato"></td><td class="col-std w-activo"></td><td class="col-std w-pts"></td>
+  </tr>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- COMP-006 · TENARIS · Procesando · COLLAPSED            -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+
+  <tr class="comp-row">
+    <td class="sticky-0 w-chk" rowspan="2"><div class="chk"></div></td>
+    <td class="sticky-1 w-exp" rowspan="2">
+      <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+    </td>
+    <td class="sticky-2 w-id">
+      <span class="mono link" style="color:#4b5563;font-size:11px;display:inline-flex;align-items:center;gap:4px;">
+        COMP-006
+        <svg class="icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+      </span>
+    </td>
+    <td class="sticky-3 w-nro"><span style="color:#9ca3af;font-style:italic;">—</span></td>
+    <td class="sticky-4 w-lin"></td>
+    <td class="col-std w-estado"></td><td class="col-std w-concepto"></td><td class="col-std w-desc"></td>
+    <td class="col-std w-cant"></td><td class="col-std w-um"></td><td class="col-std w-precio"></td>
+    <td class="col-std w-iva"></td><td class="col-std w-importe"></td><td class="col-std w-tener"></td>
+    <td class="col-std w-tsum"></td><td class="col-std w-contrato"></td><td class="col-std w-activo"></td><td class="col-std w-pts"></td>
+  </tr>
+  <tr class="info-row">
+    <td class="sticky-2 w-id" colspan="2">
+      <div style="font-size:12px;font-weight:500;color:#1f2937;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">TENARIS S.A.</div>
+      <div style="font-size:10px;color:#6b7280;">Factura · Puntos de Suministro</div>
+    </td>
+    <td class="sticky-4 w-lin"></td>
+    <td class="col-std w-estado"></td><td class="col-std w-concepto"></td><td class="col-std w-desc"></td>
+    <td class="col-std w-cant"></td><td class="col-std w-um"></td><td class="col-std w-precio"></td>
+    <td class="col-std w-iva"></td><td class="col-std w-importe"></td><td class="col-std w-tener"></td>
+    <td class="col-std w-tsum"></td><td class="col-std w-contrato"></td><td class="col-std w-activo"></td><td class="col-std w-pts"></td>
+  </tr>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- COMP-007 · HOLCIM · Error en SAP · COLLAPSED           -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+
+  <tr class="comp-row">
+    <td class="sticky-0 w-chk" rowspan="2"><div class="chk"></div></td>
+    <td class="sticky-1 w-exp" rowspan="2">
+      <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+    </td>
+    <td class="sticky-2 w-id">
+      <span class="mono link" style="color:#4b5563;font-size:11px;display:inline-flex;align-items:center;gap:4px;">
+        COMP-007
+        <svg class="icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+      </span>
+    </td>
+    <td class="sticky-3 w-nro"><span style="color:#9ca3af;font-style:italic;">—</span></td>
+    <td class="sticky-4 w-lin"></td>
+    <td class="col-std w-estado"></td><td class="col-std w-concepto"></td><td class="col-std w-desc"></td>
+    <td class="col-std w-cant"></td><td class="col-std w-um"></td><td class="col-std w-precio"></td>
+    <td class="col-std w-iva"></td><td class="col-std w-importe"></td><td class="col-std w-tener"></td>
+    <td class="col-std w-tsum"></td><td class="col-std w-contrato"></td><td class="col-std w-activo"></td><td class="col-std w-pts"></td>
+  </tr>
+  <tr class="info-row">
+    <td class="sticky-2 w-id" colspan="2">
+      <div style="font-size:12px;font-weight:500;color:#1f2937;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">HOLCIM ARGENTINA S.A.</div>
+      <div style="font-size:10px;color:#6b7280;">Factura · Puntos de Suministro</div>
+    </td>
+    <td class="sticky-4 w-lin"></td>
+    <td class="col-std w-estado"></td><td class="col-std w-concepto"></td><td class="col-std w-desc"></td>
+    <td class="col-std w-cant"></td><td class="col-std w-um"></td><td class="col-std w-precio"></td>
+    <td class="col-std w-iva"></td><td class="col-std w-importe"></td><td class="col-std w-tener"></td>
+    <td class="col-std w-tsum"></td><td class="col-std w-contrato"></td><td class="col-std w-activo"></td><td class="col-std w-pts"></td>
+  </tr>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- COMP-008 · MASTELLONE · Pendiente · COLLAPSED          -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+
+  <tr class="comp-row">
+    <td class="sticky-0 w-chk" rowspan="2"><div class="chk"></div></td>
+    <td class="sticky-1 w-exp" rowspan="2">
+      <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+    </td>
+    <td class="sticky-2 w-id">
+      <span class="mono link" style="color:#4b5563;font-size:11px;display:inline-flex;align-items:center;gap:4px;">
+        COMP-008
+        <svg class="icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+      </span>
+    </td>
+    <td class="sticky-3 w-nro"><span style="color:#9ca3af;font-style:italic;">—</span></td>
+    <td class="sticky-4 w-lin"></td>
+    <td class="col-std w-estado"></td><td class="col-std w-concepto"></td><td class="col-std w-desc"></td>
+    <td class="col-std w-cant"></td><td class="col-std w-um"></td><td class="col-std w-precio"></td>
+    <td class="col-std w-iva"></td><td class="col-std w-importe"></td><td class="col-std w-tener"></td>
+    <td class="col-std w-tsum"></td><td class="col-std w-contrato"></td><td class="col-std w-activo"></td><td class="col-std w-pts"></td>
+  </tr>
+  <tr class="info-row">
+    <td class="sticky-2 w-id" colspan="2">
+      <div style="font-size:12px;font-weight:500;color:#1f2937;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">MASTELLONE HNOS. S.A.</div>
+      <div style="font-size:10px;color:#6b7280;">Factura · Puntos de Suministro</div>
+    </td>
+    <td class="sticky-4 w-lin"></td>
+    <td class="col-std w-estado"></td><td class="col-std w-concepto"></td><td class="col-std w-desc"></td>
+    <td class="col-std w-cant"></td><td class="col-std w-um"></td><td class="col-std w-precio"></td>
+    <td class="col-std w-iva"></td><td class="col-std w-importe"></td><td class="col-std w-tener"></td>
+    <td class="col-std w-tsum"></td><td class="col-std w-contrato"></td><td class="col-std w-activo"></td><td class="col-std w-pts"></td>
+  </tr>
+
+</tbody>
+
+<!-- FOOTER -->
+<tfoot>
+  <tr>
+    <td class="sticky-0 w-chk"></td>
+    <td class="sticky-1 w-exp"></td>
+    <td class="sticky-2 w-id" style="color:#6b7280;font-weight:400;">14 líneas</td>
+    <td class="sticky-3 w-nro"></td>
+    <td class="sticky-4 w-lin"></td>
+    <td class="col-std w-estado"></td>
+    <td class="col-std w-concepto"></td>
+    <td class="col-std w-desc"></td>
+    <td class="col-std w-cant"></td>
+    <td class="col-std w-um"></td>
+    <td class="col-std w-precio"></td>
+    <td class="col-std w-iva"></td>
+    <td class="col-std w-importe importe-total">USD 192.861,36</td>
+    <td class="col-std w-tener"></td>
+    <td class="col-std w-tsum"></td>
+    <td class="col-std w-contrato"></td>
+    <td class="col-std w-activo"></td>
+    <td class="col-std w-pts"></td>
+  </tr>
+</tfoot>
+
+</table>
+</div>
+
+<!-- ── Status bar ──────────────────────────────────────────── -->
+<div class="statusbar">
+  <span><strong>14</strong> líneas</span>
+  <span>•</span>
+  <span><strong>8</strong> comprobantes</span>
+  <span>•</span>
+  <span style="color:#2563eb;"><strong>1</strong> seleccionada</span>
+  <span class="total">Total importe: <strong>USD 192.861,36</strong></span>
+</div>
+
+</body>
+</html>

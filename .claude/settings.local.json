@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__plugin_figma_figma__generate_figma_design",
+      "Bash(open \"http://localhost:8765/comprobantes-table.html#figmacapture=19f17e31-6b74-4607-bec9-1771b30d5aa0&figmaendpoint=https%3A%2F%2Fmcp.figma.com%2Fmcp%2Fcapture%2F19f17e31-6b74-4607-bec9-1771b30d5aa0%2Fsubmit&figmadelay=1000\")",
+      "Bash(open \"http://localhost:8765/comprobantes-table.html#figmacapture=06e88526-d404-498d-9eae-6e88b4041593&figmaendpoint=https%3A%2F%2Fmcp.figma.com%2Fmcp%2Fcapture%2F06e88526-d404-498d-9eae-6e88b4041593%2Fsubmit&figmadelay=1000\")"
+    ]
+  }
+}
